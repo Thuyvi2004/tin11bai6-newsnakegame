@@ -17,11 +17,25 @@
             box-sizing: border-box;
         }
 
+        html,
+        body {
+            overscroll-behavior: none;
+        }
+
         body {
             font-family: 'Be Vietnam Pro', sans-serif;
             background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 40%, #fce4ec 100%);
             min-height: 100vh;
+            min-height: 100dvh;
             margin: 0;
+        }
+
+        #gameWrap,
+        #gameCanvas {
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
         }
 
         #gameCanvas {
@@ -29,6 +43,65 @@
             background: #d4edda;
             border-radius: 12px;
             image-rendering: pixelated;
+        }
+
+        #mobileControls {
+            display: none;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        .dpad-btn {
+            width: 52px;
+            height: 46px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid #f472b6;
+            color: #be185d;
+            font-size: 20px;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(236, 64, 122, 0.18);
+            cursor: pointer;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.08s ease, background-color 0.08s ease;
+        }
+
+        .dpad-btn:active,
+        .dpad-btn.active {
+            transform: scale(0.92);
+            background: #fce4ec;
+            border-color: #db2777;
+        }
+
+        .dpad-pause-btn {
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.92);
+            border: 2px solid #f472b6;
+            color: #9d174d;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: 0 3px 10px rgba(236, 64, 122, 0.15);
+            cursor: pointer;
+            touch-action: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .dpad-pause-btn:active {
+            transform: scale(0.95);
+            background: #fce4ec;
+        }
+
+        @media (max-width: 768px), (pointer: coarse) {
+            #mobileControls {
+                display: flex;
+            }
         }
 
         .glass {
@@ -158,8 +231,16 @@
             background: rgba(255, 240, 245, 0.97);
         }
 
+        #loadStatusWrap {
+            display: none;
+        }
+
         #retryLoadBtn {
             display: none;
+        }
+
+        .dpad-grid {
+            width: 168px;
         }
 
         #nameError {
@@ -468,11 +549,10 @@
             <div class="text-5xl sm:text-6xl pulse-glow">🐍</div>
             <h2 class="text-2xl font-black text-pink-700">Rắn Săn Mồi</h2>
 
-            <div id="loadStatusWrap" class="flex items-center gap-2 flex-wrap justify-center" style="display: none;">
+            <div id="loadStatusWrap" class="flex items-center gap-2 flex-wrap justify-center">
                 <p id="loadStatus" class="text-xs font-semibold text-pink-500"></p>
                 <button id="retryLoadBtn" onclick="location.reload()"
-                    class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50"
-                    style="display: none;">
+                    class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white border border-red-200 text-red-600 hover:bg-red-50">
                     🔄 Thử lại
                 </button>
             </div>
@@ -578,19 +658,31 @@
         </div>
     </div>
 
+    <div id="mobileControls" class="items-center justify-center gap-4 w-full max-w-sm mt-0.5">
+        <div class="grid grid-cols-3 gap-1.5 dpad-grid">
+            <div></div>
+            <button type="button" class="dpad-btn" data-dir="up" aria-label="Đi lên">▲</button>
+            <div></div>
+            <button type="button" class="dpad-btn" data-dir="left" aria-label="Sang trái">◀</button>
+            <button type="button" class="dpad-btn" data-dir="down" aria-label="Đi xuống">▼</button>
+            <button type="button" class="dpad-btn" data-dir="right" aria-label="Sang phải">▶</button>
+        </div>
+        <button type="button" id="mobilePauseBtn" class="dpad-pause-btn" aria-label="Tạm dừng">⏸ Tạm dừng</button>
+    </div>
+
     <div class="text-xs text-pink-700 text-center opacity-75">
-        ⌨️ W A S D / Mũi tên / Vuốt màn hình điều khiển &nbsp;·&nbsp; P tạm dừng &nbsp;·&nbsp; Ăn mồi & trả lời đúng
+        ⌨️ W A S D / Mũi tên / Vuốt hoặc nút mũi tên trên điện thoại &nbsp;·&nbsp; P tạm dừng &nbsp;·&nbsp; Ăn mồi & trả lời đúng
         +50đ
     </div>
 
     <!-- QUIZ POPUP (A, B, C, D - KHÔNG GIỚI HẠN THỜI GIAN) -->
-    <div id="popupBg" class="fixed inset-0 z-40 items-center justify-center">
-        <div class="glass rounded-2xl p-5 max-w-xl w-full mx-3 shadow-2xl">
+    <div id="popupBg" class="fixed inset-0 z-40 items-center justify-center p-2">
+        <div class="glass rounded-2xl p-5 max-w-xl w-full mx-2 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="flex items-center gap-2 mb-3 pb-2.5 border-b border-pink-100">
                 <div class="text-2xl" id="quizIcon">🍊</div>
                 <div>
                     <div class="text-xs font-bold text-pink-500 uppercase tracking-wider">Câu hỏi trắc nghiệm</div>
-                    <div class="text-xs text-gray-500" id="quizCounterTxt">Câu 1/20</div>
+                    <div class="text-xs text-gray-500" id="quizCounterTxt">Câu 1/10</div>
                 </div>
             </div>
 
@@ -616,7 +708,7 @@
                     <div class="res-stat-pill">
                         <span class="res-pill-lbl">ĐÚNG</span>
                         <span class="res-pill-val text-green-600"><span id="resCorrectCount">0</span>/<span
-                                id="resTotalCount">20</span></span>
+                                id="resTotalCount">10</span></span>
                     </div>
                     <div class="res-stat-pill">
                         <span class="res-pill-lbl">ĐIỂM</span>
@@ -649,7 +741,7 @@
     </div>
 
     <!-- NẠP FILE CÂU HỎI -->
-    <script src="./questions.js?v=1795759227603"></script>
+    <script src="./questions.js?v=20261201_10q"></script>
 
     <script>
         // ── CONFIG ──────────────────────────────────────────────
@@ -663,7 +755,7 @@
         // ── STATE ────────────────────────────────────────────────
         let QUIZ_DATA = [];
         let questionQueue = [];
-        let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 };
+        let snake = [], dir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, dirQueue = [];
         let fruit = null, bombs = [];
         let score = 0, correctCount = 0, answeredCount = 0;
         let gameRunning = false, paused = false;
@@ -706,23 +798,26 @@
             const vw = window.innerWidth;
             const vh = window.innerHeight;
             const isMobile = vw < 768;
+            const isTouchUI = isMobile || window.matchMedia('(pointer: coarse)').matches;
 
             if (!gameRunning) {
                 if (isMobile) {
                     COLS = 16;
-                    ROWS = 18;
+                    ROWS = 15;
                 } else {
                     COLS = 28;
                     ROWS = 18;
                 }
             }
 
-            const maxW = isMobile ? (vw - 28) : Math.min(vw - 44, 1180);
-            const maxH = isMobile ? (vh - 180) : Math.min(vh - 135, 720);
+            const maxW = isMobile ? (vw - 24) : Math.min(vw - 44, 1180);
+            const maxH = isMobile
+                ? Math.max(230, vh - 295)
+                : (isTouchUI ? Math.min(vh - 245, 620) : Math.min(vh - 135, 720));
 
             const cellW = Math.floor(maxW / COLS);
             const cellH = Math.floor(maxH / ROWS);
-            CELL = Math.max(18, Math.min(cellW, cellH, 42));
+            CELL = Math.max(16, Math.min(cellW, cellH, 42));
 
             canvas.width = COLS * CELL;
             canvas.height = ROWS * CELL;
@@ -1046,6 +1141,9 @@
         // ── GAME LOOP ────────────────────────────────────────────
         function gameStep() {
             if (paused || isCountingDown) return;
+            if (dirQueue.length > 0) {
+                nextDir = dirQueue.shift();
+            }
             dir = { x: nextDir.x, y: nextDir.y };
             const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
 
@@ -1227,17 +1325,19 @@
             const startX = Math.floor(COLS / 2);
             const startY = Math.floor(ROWS / 2);
             snake = [{ x: startX, y: startY }, { x: startX - 1, y: startY }, { x: startX - 2, y: startY }];
-            dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 };
+            dir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 }; dirQueue = [];
             bombs = []; fruit = null;
             score = 0; correctCount = 0; answeredCount = 0;
             wrongAnswers = [];
             currentQuestion = null;
             currentQuestionNumber = 0;
 
-            // XÁO TRỘN NGẪU NHIÊN THỨ TỰ 20 CÂU HỎI MỖI LẦN BẮT ĐẦU HOẶC CHƠI LẠI
+            // XÁO TRỘN NGẪU NHIÊN THỨ TỰ 10 CÂU HỎI MỖI LẦN BẮT ĐẦU HOẶC CHƠI LẠI
             questionQueue = shuffleArray(QUIZ_DATA.map((_, i) => i));
 
             gameRunning = true; paused = false;
+            const mPause = document.getElementById('mobilePauseBtn');
+            if (mPause) mPause.textContent = '⏸ Tạm dừng';
             resetTimer(); updateStats();
             spawnFruit(); spawnBomb();
             render(); startLoop(); startTimer();
@@ -1254,8 +1354,8 @@
             const quizPopup = document.getElementById('popupBg');
             if (quizPopup) quizPopup.style.display = 'none';
 
-            const totalQ = QUIZ_DATA.length || 20;
-            const isPass = correctCount >= 16;
+            const totalQ = QUIZ_DATA.length || 10;
+            const isPass = correctCount >= 8;
 
             // Biểu tượng header
             const emojiEl = document.getElementById('resHeaderEmoji');
@@ -1296,7 +1396,7 @@
             }
 
             // Khu vực Chi tiết các câu làm sai:
-            // CHỈ HIỆN KHI ĐẠT YÊU CẦU (>= 16 câu đúng, học sinh sai tối đa 4 câu)
+            // CHỈ HIỆN KHI ĐẠT YÊU CẦU (>= 8 câu đúng, học sinh sai tối đa 2 câu)
             // NẾU CHƯA ĐẠT HOẶC CHẾT SỚM: KHÔNG HIỆN GÌ CẢ (học sinh tự giác bấm Chơi lại)
             const wrongSection = document.getElementById('resWrongSection');
             if (!isPass) {
@@ -1308,7 +1408,7 @@
                     wrongSection.className = 'res-wrong-box border-emerald-300 bg-emerald-50 text-center';
                     wrongSection.innerHTML = `
                         <div class="text-emerald-800 font-extrabold text-xs py-1.5">
-                            🌟 Xuất sắc! Em đã trả lời đúng tất cả 20/20 câu hỏi! 🌟
+                            🌟 Xuất sắc! Em đã trả lời đúng tất cả ${totalQ}/${totalQ} câu hỏi! 🌟
                         </div>
                     `;
                 } else {
@@ -1347,7 +1447,7 @@
         function restartGame() {
             const resScreen = document.getElementById('resultScreen');
             if (resScreen) resScreen.style.display = 'none';
-            // Giữ nguyên tên học sinh đã nhập, tự động xáo trộn lại 20 câu hỏi mới
+            // Giữ nguyên tên học sinh đã nhập, tự động xáo trộn lại 10 câu hỏi mới
             initGame();
         }
 
@@ -1391,51 +1491,153 @@
             document.getElementById('progressBar').style.width = ((answeredCount / total) * 100) + '%';
         }
 
-        // ── INPUT ────────────────────────────────────────────────
+        // ── INPUT (MÁY TÍNH & ĐIỆN THOẠI MƯỢT MÀ) ────────────────
         const DIRS = {
             'ArrowUp': { x: 0, y: -1 }, 'ArrowDown': { x: 0, y: 1 }, 'ArrowLeft': { x: -1, y: 0 }, 'ArrowRight': { x: 1, y: 0 },
             'w': { x: 0, y: -1 }, 's': { x: 0, y: 1 }, 'a': { x: -1, y: 0 }, 'd': { x: 1, y: 0 },
-            'W': { x: 0, y: -1 }, 'S': { x: 0, y: 1 }, 'A': { x: -1, y: 0 }, 'D': { x: 1, y: 0 }
+            'W': { x: 0, y: -1 }, 'S': { x: 0, y: 1 }, 'A': { x: -1, y: 0 }, 'D': { x: 1, y: 0 },
+            'up': { x: 0, y: -1 }, 'down': { x: 0, y: 1 }, 'left': { x: -1, y: 0 }, 'right': { x: 1, y: 0 }
         };
+
+        function isPlayingBoardActive() {
+            const popupOpen = document.getElementById('popupBg').style.display === 'flex';
+            const resultOpen = document.getElementById('resultScreen').style.display === 'flex';
+            const nameOpen = document.getElementById('nameScreen').style.display !== 'none';
+            return gameRunning && !popupOpen && !resultOpen && !nameOpen;
+        }
+
+        function setDirectionInput(d) {
+            if (!d || !isPlayingBoardActive()) return;
+            if (isCountingDown) {
+                if (d.x !== -dir.x || d.y !== -dir.y) {
+                    nextDir = d;
+                    dirQueue = [d];
+                    render();
+                }
+                return;
+            }
+            if (paused) return;
+            const lastDir = dirQueue.length > 0 ? dirQueue[dirQueue.length - 1] : dir;
+            if ((d.x === -lastDir.x && d.y === -lastDir.y) || (d.x === lastDir.x && d.y === lastDir.y)) {
+                return;
+            }
+            if (dirQueue.length < 2) {
+                dirQueue.push(d);
+                nextDir = dirQueue[0];
+            }
+        }
+
+        function togglePauseState() {
+            if (!gameRunning || isCountingDown || document.getElementById('popupBg').style.display === 'flex') return;
+            paused = !paused;
+            const mPause = document.getElementById('mobilePauseBtn');
+            if (mPause) mPause.textContent = paused ? '▶ Tiếp tục' : '⏸ Tạm dừng';
+            render();
+        }
+
         document.addEventListener('keydown', function (e) {
             if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
             ensureAudio();
             if (e.key === 'p' || e.key === 'P') {
-                if (!gameRunning || isCountingDown || document.getElementById('popupBg').style.display === 'flex') return;
-                paused = !paused;
-                render();
+                togglePauseState();
                 return;
             }
             const d = DIRS[e.key];
             if (!d) return;
             e.preventDefault();
-            if (d.x !== -dir.x || d.y !== -dir.y) {
-                nextDir = d;
-                if (isCountingDown) render();
-            }
+            setDirectionInput(d);
         });
 
+        // Chặn tuyệt đối tình trạng kéo/cuộn màn hình điện thoại khi điều khiển rắn
+        document.addEventListener('touchmove', function (e) {
+            if (isPlayingBoardActive()) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
         let tx = 0, ty = 0;
-        canvas.addEventListener('touchstart', function (e) {
+        let swipeHandled = false;
+        const SWIPE_THRESHOLD = 18;
+        const gameWrapEl = document.getElementById('gameWrap');
+
+        gameWrapEl.addEventListener('touchstart', function (e) {
+            if (!isPlayingBoardActive()) return;
             ensureAudio();
-            tx = e.touches[0].clientX;
-            ty = e.touches[0].clientY;
+            if (e.touches.length > 0) {
+                tx = e.touches[0].clientX;
+                ty = e.touches[0].clientY;
+                swipeHandled = false;
+            }
             e.preventDefault();
         }, { passive: false });
 
-        canvas.addEventListener('touchend', function (e) {
-            const dx = e.changedTouches[0].clientX - tx;
-            const dy = e.changedTouches[0].clientY - ty;
-            if (Math.abs(dx) > Math.abs(dy)) {
-                const d = dx > 0 ? { x: 1, y: 0 } : { x: -1, y: 0 };
-                if (d.x !== -dir.x) nextDir = d;
-            } else {
-                const d = dy > 0 ? { x: 0, y: 1 } : { x: 0, y: -1 };
-                if (d.y !== -dir.y) nextDir = d;
-            }
-            if (isCountingDown) render();
+        gameWrapEl.addEventListener('touchmove', function (e) {
+            if (!isPlayingBoardActive()) return;
             e.preventDefault();
+            if (e.touches.length === 0) return;
+            const cx = e.touches[0].clientX;
+            const cy = e.touches[0].clientY;
+            const dx = cx - tx;
+            const dy = cy - ty;
+            if (Math.abs(dx) >= SWIPE_THRESHOLD || Math.abs(dy) >= SWIPE_THRESHOLD) {
+                const d = Math.abs(dx) > Math.abs(dy)
+                    ? (dx > 0 ? DIRS.right : DIRS.left)
+                    : (dy > 0 ? DIRS.down : DIRS.up);
+                setDirectionInput(d);
+                tx = cx;
+                ty = cy;
+                swipeHandled = true;
+            }
         }, { passive: false });
+
+        gameWrapEl.addEventListener('touchend', function (e) {
+            if (!isPlayingBoardActive()) return;
+            e.preventDefault();
+            if (!swipeHandled && e.changedTouches.length > 0) {
+                const dx = e.changedTouches[0].clientX - tx;
+                const dy = e.changedTouches[0].clientY - ty;
+                if (Math.abs(dx) >= SWIPE_THRESHOLD || Math.abs(dy) >= SWIPE_THRESHOLD) {
+                    const d = Math.abs(dx) > Math.abs(dy)
+                        ? (dx > 0 ? DIRS.right : DIRS.left)
+                        : (dy > 0 ? DIRS.down : DIRS.up);
+                    setDirectionInput(d);
+                }
+            }
+        }, { passive: false });
+
+        // Nút điều hướng cảm ứng (D-Pad) cho điện thoại
+        document.querySelectorAll('#mobileControls .dpad-btn').forEach(btn => {
+            const dirKey = btn.getAttribute('data-dir');
+            const handlePress = function (e) {
+                e.preventDefault();
+                ensureAudio();
+                btn.classList.add('active');
+                setDirectionInput(DIRS[dirKey]);
+            };
+            const handleRelease = function () {
+                btn.classList.remove('active');
+            };
+            btn.addEventListener('touchstart', handlePress, { passive: false });
+            btn.addEventListener('touchend', handleRelease);
+            btn.addEventListener('touchcancel', handleRelease);
+            btn.addEventListener('mousedown', handlePress);
+            btn.addEventListener('mouseup', handleRelease);
+            btn.addEventListener('mouseleave', handleRelease);
+        });
+
+        const mobilePauseBtn = document.getElementById('mobilePauseBtn');
+        if (mobilePauseBtn) {
+            const handlePauseTap = function (e) {
+                e.preventDefault();
+                ensureAudio();
+                togglePauseState();
+            };
+            mobilePauseBtn.addEventListener('touchstart', handlePauseTap, { passive: false });
+            mobilePauseBtn.addEventListener('click', function (e) {
+                if (e.detail === 0) return;
+                togglePauseState();
+            });
+        }
 
         // ── INIT ─────────────────────────────────────────────────
         resizeCanvas();
